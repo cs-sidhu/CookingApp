@@ -41,7 +41,7 @@ class MyHomePage extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.inversePrimary,
           title: Center(child: Text("I'm COOKED Let's COOK!")),
-          bottom: TabBar(tabs: [Icon(Icons.restaurant_menu), Icon(Icons.dinner_dining), Icon(Icons.favorite), Icon(Icons.settings)]),
+          bottom: TabBar(tabs: [Icon(Icons.restaurant_menu, size: 35), Icon(Icons.dinner_dining, size: 35), Icon(Icons.favorite, size: 35), Icon(Icons.settings, size: 35)]),
         ),
         body: SafeArea(
           child: TabBarView(

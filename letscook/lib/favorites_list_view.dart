@@ -1,14 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:letscook/recipe_model.dart';
 
 class FavoritesListView extends StatelessWidget {
   const FavoritesListView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      "Dummy"
-    );
+    // Use the Change Notifier model
+    final recipeModel = Provider.of<RecipeModel>(context);
 
+    // We use the function from recipe_model to get the user's favorite recipe/s
+    final favoriteRecipes = recipeModel.usersFavRecipes();
+
+    return ListView.separated(
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+      separatorBuilder: (context, index) => const Divider(thickness: 1),
+      itemCount: favoriteRecipes.length,
+      itemBuilder: (context, index) {
+        final recipe = favoriteRecipes[index];
+        return ListTile(
+          // Image
+          leading: Image.asset(recipe!.image, width: 100, height: 120, fit: BoxFit.cover),
+          // Name of Recipe
+          title: Text(recipe.name),
+          // Icon used to favorite 
+          trailing: IconButton(
+            icon: Icon(
+              recipe.favorite ? Icons.favorite : Icons.favorite_border,
+              color: recipe.favorite ? Colors.deepOrange: Colors.black45,
+            ),
+            onPressed: () {
+              recipeModel.toggleFavorite(recipe.name);
+            },
+          ),
+          onTap: () {
+
+            // Implement the interaction with detail view here 
+      
+          },
+        );
+      },
+    );
   }
 }

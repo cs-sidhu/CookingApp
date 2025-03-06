@@ -20,11 +20,16 @@ class RecipeInfo {
 class RecipeModel extends ChangeNotifier {
   final Map<String, RecipeInfo> _recipes = {...recipesData}; // Mapped Recipes from Data File
 
-  /// Get number of recipes -> mainly used to buidl the list
+  // Get number of recipes -> mainly used to buidl the list
   int numRecipes() => _recipes.length;
 
-  /// Get a recipe by index -> mainly used to build the list
+  // Get a recipe by index -> mainly used to build the list
   RecipeInfo? getRecipe(int idx) => _recipes.values.elementAt(idx);
+
+  // Function to return the user's favorite recipe/s
+  List<RecipeInfo> usersFavRecipes() {
+    return _recipes.values.where((recipe) => recipe.favorite).toList();
+  }
 
   // Get the recipe information 
 
