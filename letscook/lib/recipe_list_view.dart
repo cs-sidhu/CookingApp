@@ -35,6 +35,18 @@ class RecipeListView extends StatelessWidget {
           onTap: () {
 
             // Implement the interaction with detail view here 
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => RecipeDetailsView(
+                  name: recipe.name,
+                  img: recipe!.image, 
+                  instructions_list: recipe.recipe,
+                  grocery_list: recipe.grocery
+
+                ),
+              ),
+            );
       
           },
         );
