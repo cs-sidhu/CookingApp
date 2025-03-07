@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:letscook/recipe_model.dart';
+import 'package:letscook/recipe_detail_view.dart';
 
 class FavoritesListView extends StatelessWidget {
   const FavoritesListView({super.key});
@@ -37,6 +38,18 @@ class FavoritesListView extends StatelessWidget {
           onTap: () {
 
             // Implement the interaction with detail view here 
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => RecipeDetailsView(
+                  name: recipe.name,
+                  img: recipe.image, 
+                  instructions_list: recipe.recipe,
+                  grocery_list: recipe.grocery
+
+                ),
+              ),
+            );
       
           },
         );
