@@ -54,30 +54,6 @@ class _SettingsViewState extends State<SettingsView> {
                   },
                 ),
                 const Divider(thickness: 1, color: Colors.brown),
-                ListTile(
-                  leading: const Icon(Icons.access_time, color: Colors.blueGrey),
-                  title: const Text("Date & Time", style: TextStyle(fontWeight: FontWeight.bold)),
-                  onTap: () {
-                    // Navigate to Date & Time settings
-                  },
-                ),
-                const Divider(thickness: 1, color: Colors.brown),
-                ListTile(
-                  leading: const Icon(Icons.text_fields, color: Colors.purple),
-                  title: const Text("Font Size", style: TextStyle(fontWeight: FontWeight.bold)),
-                  onTap: () {
-                    // Navigate to Font Size settings
-                  },
-                ),
-                const Divider(thickness: 1, color: Colors.brown),
-                ListTile(
-                  leading: const Icon(Icons.color_lens, color: Colors.green),
-                  title: const Text("Theme Color", style: TextStyle(fontWeight: FontWeight.bold)),
-                  onTap: () {
-                    // Navigate to Theme Color settings
-                  },
-                ),
-                const Divider(thickness: 1, color: Colors.brown),
                 SwitchListTile(
                   title: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -101,29 +77,6 @@ class _SettingsViewState extends State<SettingsView> {
                   },
                 ),
                 const Divider(thickness: 1, color: Colors.brown),
-                SwitchListTile(
-                  title: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.dark_mode, color: Colors.black),
-                      SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          "Enable Dark Mode",
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                          softWrap: true,
-                        ),
-                      ),
-                    ],
-                  ),
-                  value: darkMode,
-                  onChanged: (bool value) {
-                    setState(() {
-                      darkMode = value;
-                    });
-                  },
-                ),
-                const Divider(thickness: 1, color: Colors.brown),
                 ListTile(
                   leading: const Icon(Icons.info, color: Colors.brown),
                   title: const Text("About", style: TextStyle(fontWeight: FontWeight.bold)),
@@ -133,21 +86,6 @@ class _SettingsViewState extends State<SettingsView> {
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color.fromARGB(255, 139, 42, 12),
-              foregroundColor: const Color.fromARGB(255, 249, 242, 242),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Settings Saved!")),
-              );
-            },
-            icon: const Icon(Icons.save),
-            label: const Text("Save Settings"),
           ),
         ],
       ),

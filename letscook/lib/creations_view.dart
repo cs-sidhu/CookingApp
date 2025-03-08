@@ -102,9 +102,6 @@ class _FriendsCreationsTabState extends State<FriendsCreationsTab> {
                   ),
                   trailing: TextButton(
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text("Rated ${creation['description']}!")),
-                      );
                     },
                     child: const Text("Rate"),
                   ),
@@ -132,9 +129,6 @@ class MyCreationsTab extends StatelessWidget {
           padding: const EdgeInsets.all(8.0),
           child: ElevatedButton(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text("Add New Creation Clicked!")),
-              );
             },
             child: const Text("Add New Creation"),
           ),
