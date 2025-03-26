@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:letscook/recipe_model.dart';
 import 'package:letscook/recipe_detail_view.dart';
 
+// Soomin
 
 class RecipeListView extends StatelessWidget {
   

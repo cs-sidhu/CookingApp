@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:letscook/achievement_view.dart';
+
+// Lloyd
 
 class CreationsView extends StatefulWidget {
   const CreationsView({super.key});
@@ -32,6 +35,7 @@ class _CreationsViewState extends State<CreationsView> with SingleTickerProvider
           tabs: const [
             Tab(text: 'Friends'),
             Tab(text: 'My Creations'),
+            Tab(text: 'My Creations'),
           ],
         ),
         Expanded(
@@ -40,6 +44,7 @@ class _CreationsViewState extends State<CreationsView> with SingleTickerProvider
             children: [
               FriendsCreationsTab(),
               MyCreationsTab(),
+              AchievementView(),
             ],
           ),
         ),
@@ -129,6 +134,17 @@ class MyCreationsTab extends StatelessWidget {
           padding: const EdgeInsets.all(8.0),
           child: ElevatedButton(
             onPressed: () {
+              // // Implement the interaction with detail view here 
+              // Navigator.push(
+              // context,
+              // MaterialPageRoute(
+              //   builder: (context) => RecipeDetailsView(
+              //     name: recipe.name,
+              //     img: recipe.image, 
+              //     instructions_list: recipe.recipe,
+              //     grocery_list: recipe.grocery
+
+              //   ),
             },
             child: const Text("Add New Creation"),
           ),

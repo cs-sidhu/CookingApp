@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:letscook/recipes_data.dart'; 
 
+// Soomin 
+
 class RecipeInfo {
   final String name;
   final String image;
