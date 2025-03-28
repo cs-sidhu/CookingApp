@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 // // import 'package:provider/provider.dart';
 import 'package:letscook/achievement_view.dart';
+import 'package:letscook/upload_creations_view.dart';
 
 // // // Lloyd
 
@@ -66,7 +67,7 @@ class MyCreationsTab extends StatelessWidget {
     return Column(
       children: [
         ElevatedButton(
-          onPressed: () {},
+          onPressed: () {Navigator.push(context, MaterialPageRoute(builder: (context) => const UploadCreationsView()),);},
           child: const Text("Add New Creation"),
         ),
         Expanded(
