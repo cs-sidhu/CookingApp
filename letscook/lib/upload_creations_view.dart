@@ -1,70 +1,92 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:letscook/recipe_model.dart';
-import 'package:letscook/recipe_detail_view.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'dart:io';
 
-// Simran
-
-class UploadCreationsView extends StatelessWidget {
-  
+class UploadCreationsView extends StatefulWidget {
   const UploadCreationsView({super.key});
 
   @override
+  State<UploadCreationsView> createState() => _UploadCreationsViewState();
+}
+
+class _UploadCreationsViewState extends State<UploadCreationsView> {
+  File? _picture;
+  final picker = ImagePicker();
+  final _nameController = TextEditingController();
+  final _descController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _askCameraUse();
+  }
+
+  Future<void> _askCameraUse() async {
+    var status = await Permission.camera.status;
+    if (!status.isGranted) {
+      await Permission.camera.request();
+    }
+  }
+
+  Future<void> _fillPicture() async {
+    final XFile? photo = await picker.pickImage(source: ImageSource.camera);
+    if (photo != null) {
+      setState(() {
+        _picture = File(photo.path);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // Use the Change Notifier model
-    final recipeModel = Provider.of<RecipeModel>(context);
-
-    return ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
-      separatorBuilder: (context, index) => const Divider(thickness: 1),
-      itemCount: recipeModel.numRecipes(),
-      itemBuilder: (context, index) {
-        final recipe = recipeModel.getRecipe(index);
-        return ListTile(
-          // Image
-          leading: Image.asset(recipe!.image, width: 100, height: 120, fit: BoxFit.cover),
-          // Name of Recipe
-          title: Text(recipe.name),
-          // Icon used to favorite 
-          trailing: IconButton(
-            icon: Icon(
-              recipe.favorite ? Icons.favorite : Icons.favorite_border,
-              color: recipe.favorite ? Colors.deepOrange: Colors.black45,
-            ),
-            onPressed: () {
-              recipeModel.toggleFavorite(recipe.name);
-            },
-          ),
-          onTap: () {
-
-            // Implement the interaction with detail view here 
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => RecipeDetailsView(
-                  name: recipe.name,
-                  img: recipe!.image, 
-                  instructions_list: recipe.recipe,
-                  grocery_list: recipe.grocery
-
-                ),
+    return Scaffold(
+      appBar: AppBar(title: const Text("Upload Your Creation")),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            GestureDetector(
+              onTap: _fillPicture,
+              child: Container(
+                height: 350,
+                color: Colors.grey[200],
+                alignment: Alignment.center,
+                child: _picture == null ? const Icon(Icons.camera_alt, size: 50, color: Colors.grey) : Image.file(_picture!, fit: BoxFit.cover, width: double.infinity),
               ),
-            );
-      
-          },
-        );
-      },
+            ),
+            const SizedBox(height: 16),
+            const Text('Name of Recipe'),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: TextField(controller: _nameController),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text('Description'),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: TextField(controller: _descController, maxLines: 3),
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {},
+              child: const Text("Upload This Post!"),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
-
-    /* If anyone wants to use this instead of ListView builder! Here is the example I used
-    ListView.separated(
-      itemCount: 25,
-      separatorBuilder: (BuildContext context, int index) => const Divider(),
-      itemBuilder: (BuildContext context, int index) {
-        return ListTile(
-          title: Text('item $index'),
-    );
-  },
-    )*/

@@ -109,4 +109,30 @@ class RecipeModel extends ChangeNotifier {
         notifyListeners();
     }
 
+    Future<void> fetchAllRecipeNames() async {
+        _recipes = [];
+        try {
+            var url = Uri.parse("https://www.themealdb.com/api/json/v1/1/search.php?s=");
+            var result = await http.get(url);
+            if (result.statusCode == 200) {
+                var data = json.decode(result.body);
+                if (data["meals"] != null) {
+                    for (var item in data["meals"]) {
+                        var recipe = RecipeInfo.fromJSON(item);
+                        if (_favorites.any((f) => f.id == recipe.id)) {
+                            recipe.favorite = true;
+                        }
+                        _recipes.add(recipe);
+                    }
+                }
+            }
+        } catch (error) {
+            print("Error loading all meals from db: \$error");
+        }
+        notifyListeners();
+    }
+
+    List<String> get recipeNameOnly =>
+        _recipes.map((recipe) => recipe.name).toList();
+
 }
