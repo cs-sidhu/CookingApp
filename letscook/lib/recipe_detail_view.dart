@@ -32,7 +32,7 @@ class RecipeDetailsView extends StatelessWidget {
           children: [
             
             Center(
-              child: Image.asset(
+              child: Image.network(
                 img,
                 width: 300,
                 height: 200,

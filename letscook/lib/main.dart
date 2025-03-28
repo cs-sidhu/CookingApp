@@ -4,7 +4,7 @@ import 'package:letscook/creations_view.dart';
 import 'package:letscook/favorites_list_view.dart';
 import 'package:letscook/recipe_detail_view.dart';
 import 'package:letscook/recipe_list_view.dart';
-import 'package:letscook/recipe_model.dart';
+import 'package:letscook/recipes_model_api.dart';
 import 'package:letscook/settings_view.dart';
 void main() {
   runApp(ChangeNotifierProvider(

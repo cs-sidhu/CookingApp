@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:letscook/recipe_model.dart';
+import 'package:letscook/recipes_model_api.dart';
 import 'package:letscook/recipe_detail_view.dart';
+
 
 // Simran
 
@@ -24,7 +25,7 @@ class FavoritesListView extends StatelessWidget {
         final recipe = favoriteRecipes[index];
         return ListTile(
           // Image
-          leading: Image.asset(recipe!.image, width: 100, height: 120, fit: BoxFit.cover),
+          leading: Image.network(recipe.image, width: 100, height: 100, fit: BoxFit.cover),
           // Name of Recipe
           title: Text(recipe.name),
           // Icon used to favorite 
@@ -34,7 +35,7 @@ class FavoritesListView extends StatelessWidget {
               color: recipe.favorite ? Colors.deepOrange: Colors.black45,
             ),
             onPressed: () {
-              recipeModel.toggleFavorite(recipe.name);
+              recipeModel.toggleFavorite(recipe.id);
             },
           ),
           onTap: () {
