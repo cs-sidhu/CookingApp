@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:io';
+import 'package:letscook/creations_view.dart';
 
 class UploadCreationsView extends StatefulWidget {
   const UploadCreationsView({super.key});
@@ -35,6 +36,19 @@ class _UploadCreationsViewState extends State<UploadCreationsView> {
       setState(() {
         _picture = File(photo.path);
       });
+    }
+  }
+
+  void uploadNewCreation() {
+    if (_picture != null && _descController.text.isNotEmpty) {
+      Navigator.pop(context, {
+        'image': _picture!,
+        'description': _descController.text,
+      });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please fill out all fields and take a picture!")),
+      );
     }
   }
 
@@ -81,7 +95,7 @@ class _UploadCreationsViewState extends State<UploadCreationsView> {
             ),
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: () {},
+              onPressed: uploadNewCreation,
               child: const Text("Upload This Post!"),
             ),
           ],

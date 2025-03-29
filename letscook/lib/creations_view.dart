@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-// // import 'package:provider/provider.dart';
+import 'dart:io';
 import 'package:letscook/achievement_view.dart';
 import 'package:letscook/upload_creations_view.dart';
-
-// // // Lloyd
-
 
 class CreationsView extends StatefulWidget {
   const CreationsView({super.key});
@@ -29,6 +26,17 @@ class _CreationsViewState extends State<CreationsView>
     super.dispose();
   }
 
+  List<Map<String, dynamic>> myCreationsList = [
+    {'image': 'images/enchilada.jpg', 'description': 'Enchilada'},
+    {'image': 'images/pancakes.jpg', 'description': 'Fluffy Pancakes'},
+  ];
+
+  void addANewCreation(Map<String, dynamic> newCreation) {
+    setState(() {
+      myCreationsList.add(newCreation);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -46,7 +54,10 @@ class _CreationsViewState extends State<CreationsView>
             controller: _tabController,
             children: [
               FriendsCreationsTab(),
-              MyCreationsTab(),
+              MyCreationsTab(
+                myCreationsList: myCreationsList,
+                whenAddingACreation: addANewCreation,
+              ),
               AchievementView(),
             ],
           ),
@@ -57,36 +68,47 @@ class _CreationsViewState extends State<CreationsView>
 }
 
 class MyCreationsTab extends StatelessWidget {
-  final List<Map<String, dynamic>> myCreations = [
-    {'image': 'images/enchilada.jpg', 'description': 'Enchilada'},
-    {'image': 'images/pancakes.jpg', 'description': 'Fluffy Pancakes'},
-  ];
+  final List<Map<String, dynamic>> myCreationsList;
+  final Function(Map<String, dynamic>) whenAddingACreation;
+
+  MyCreationsTab({required this.myCreationsList, required this.whenAddingACreation});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         ElevatedButton(
-          onPressed: () {Navigator.push(context, MaterialPageRoute(builder: (context) => const UploadCreationsView()),);},
+          onPressed: () async {
+            final newCreation = await Navigator.push(context, MaterialPageRoute(builder: (context) => const UploadCreationsView(),),);
+            if (newCreation != null) {
+              whenAddingACreation(newCreation);
+            }
+          },
           child: const Text("Add New Creation"),
         ),
         Expanded(
           child: ListView.builder(
-            itemCount: myCreations.length,
+            itemCount: myCreationsList.length,
             itemBuilder: (context, index) {
-              final creation = myCreations[index];
+              final creation = myCreationsList[index];
+              ImageProvider imageProvider;
+              if (creation['image'] is String) {
+                imageProvider = AssetImage(creation['image']);
+              } else {
+                imageProvider = FileImage(creation['image']);
+              }
               return Card(
                 margin: const EdgeInsets.all(10),
                 child: Column(
                   children: [
-                    Image.asset(creation['image'],
-                        height: 200, width: double.infinity, fit: BoxFit.cover),
+                    Image(
+                      image: imageProvider, height: 200, width: double.infinity, fit: BoxFit.cover),
                     Padding(
                       padding: const EdgeInsets.all(10),
                       child: Text(
                         creation['description'],
                         style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold),
+                          fontSize: 18,fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
