@@ -5,10 +5,14 @@ import 'package:letscook/recipe_detail_view.dart';
 
 
 // Simran
-
-class FavoritesListView extends StatelessWidget {
+class FavoritesListView extends StatefulWidget {
   const FavoritesListView({super.key});
 
+  @override
+  State<FavoritesListView> createState() => _FavoritesListViewState();
+}
+
+class _FavoritesListViewState extends State<FavoritesListView> {
   @override
   Widget build(BuildContext context) {
     // Use the Change Notifier model
@@ -28,7 +32,7 @@ class FavoritesListView extends StatelessWidget {
           leading: Image.network(recipe.image, width: 100, height: 100, fit: BoxFit.cover),
           // Name of Recipe
           title: Text(recipe.name),
-          // Icon used to favorite 
+          // Icon used to favorite
           trailing: IconButton(
             icon: Icon(
               recipe.favorite ? Icons.favorite : Icons.favorite_border,
@@ -36,24 +40,25 @@ class FavoritesListView extends StatelessWidget {
             ),
             onPressed: () {
               recipeModel.toggleFavorite(recipe.id);
+              setState( () { });
             },
           ),
           onTap: () {
 
-            // Implement the interaction with detail view here 
+            // Implement the interaction with detail view here
             Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (context) => RecipeDetailsView(
-                  name: recipe.name,
-                  img: recipe.image, 
-                  instructions_list: recipe.recipe,
-                  grocery_list: recipe.grocery
+                    name: recipe.name,
+                    img: recipe.image,
+                    instructions_list: recipe.recipe,
+                    grocery_list: recipe.grocery
 
                 ),
               ),
             );
-      
+
           },
         );
       },

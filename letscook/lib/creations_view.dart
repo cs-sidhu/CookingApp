@@ -27,8 +27,8 @@ class _CreationsViewState extends State<CreationsView>
   }
 
   List<Map<String, dynamic>> myCreationsList = [
-    {'image': 'images/enchilada.jpg', 'description': 'Enchilada'},
-    {'image': 'images/pancakes.jpg', 'description': 'Fluffy Pancakes'},
+    {'image': 'images/enchilada.jpg', 'name': 'Enchilada', 'description': 'A spicy and savory enchilada with delicious sauce.'},
+    {'image': 'images/pancakes.jpg', 'name': 'Fluffy Pancakes', 'description': 'Light and fluffy pancakes perfect for breakfast.'},
   ];
 
   void addANewCreation(Map<String, dynamic> newCreation) {
@@ -102,13 +102,13 @@ class MyCreationsTab extends StatelessWidget {
                 child: Column(
                   children: [
                     Image(
-                      image: imageProvider, height: 200, width: double.infinity, fit: BoxFit.cover),
+                        image: imageProvider, height: 200, width: double.infinity, fit: BoxFit.cover),
                     Padding(
                       padding: const EdgeInsets.all(10),
                       child: Text(
-                        creation['description'],
+                        creation['name'],
                         style: const TextStyle(
-                          fontSize: 18,fontWeight: FontWeight.bold),
+                            fontSize: 18,fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -129,9 +129,9 @@ class FriendsCreationsTab extends StatefulWidget {
 
 class _FriendsCreationsTabState extends State<FriendsCreationsTab> {
   List<Map<String, dynamic>> friendsCreations = [
-    {'user': 'Alice', 'icon': Icons.person, 'description': 'Alice’s Vegan Salad', 'image': 'images/salad.jpg', 'rating': 0},
-    {'user': 'Bob', 'icon': Icons.person, 'description': 'Bob’s Spaghetti', 'image': 'images/spaghetti.jpg', 'rating': 0},
-    {'user': 'Charlie', 'icon': Icons.person, 'description': 'Charlie’s Chocolate Cake', 'image': 'images/cake.jpg', 'rating': 0},
+    {'user': 'Alice', 'icon': Icons.person, 'name': 'Alice’s Vegan Salad', 'image': 'images/salad.jpg', 'rating': 0},
+    {'user': 'Bob', 'icon': Icons.person, 'name': 'Bob’s Spaghetti', 'image': 'images/spaghetti.jpg', 'rating': 0},
+    {'user': 'Charlie', 'icon': Icons.person, 'name': 'Charlie’s Chocolate Cake', 'image': 'images/cake.jpg', 'rating': 0},
   ];
 
   void updateRating(int index, int rating) {
@@ -151,7 +151,7 @@ class _FriendsCreationsTabState extends State<FriendsCreationsTab> {
           child: ListTile(
             leading: Icon(creation['icon'], size: 40, color: Colors.deepOrangeAccent),
             title: Text(
-              creation['description'],
+              creation['name'],
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             subtitle: Text('By: ${creation['user']}'),
@@ -196,7 +196,7 @@ class _FriendsRecipeDetailsViewState extends State<FriendsRecipeDetailsView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.creation['description'])),
+      appBar: AppBar(title: Text(widget.creation['name'])),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -205,7 +205,7 @@ class _FriendsRecipeDetailsViewState extends State<FriendsRecipeDetailsView> {
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                widget.creation['description'],
+                widget.creation['name'],
                 style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),

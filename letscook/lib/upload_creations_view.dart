@@ -40,10 +40,10 @@ class _UploadCreationsViewState extends State<UploadCreationsView> {
   }
 
   void uploadNewCreation() {
-    if (_picture != null && _descController.text.isNotEmpty) {
+    if (_picture != null && _nameController.text.isNotEmpty) {
       Navigator.pop(context, {
         'image': _picture!,
-        'description': _descController.text,
+        'name': _nameController.text,
       });
     } else {
       ScaffoldMessenger.of(context).showSnackBar(

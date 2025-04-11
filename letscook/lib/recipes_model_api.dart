@@ -4,7 +4,7 @@ import 'dart:convert';
 
 class RecipeInfo {
     final String id; // identify the correct recipe
-    final String name; 
+    final String name;
     final String image;
     final List<String> recipe;
     final List<String> grocery;
@@ -16,7 +16,7 @@ class RecipeInfo {
         required this.image,
         required this.recipe,
         required this.grocery,
-        this.favorite = false, 
+        this.favorite = false,
     });
 
     // Parse the JSON information and set them to attributes
@@ -42,97 +42,128 @@ class RecipeInfo {
             name: json["strMeal"],
             image: json["strMealThumb"],
             recipe: recipe_strings,
-            grocery: grocery_strings,  
+            grocery: grocery_strings,
         );
     }
 }
 
 class RecipeModel extends ChangeNotifier {
-    List<RecipeInfo> _recipes = [];
-    List<RecipeInfo> _favorites = [];
-    
-    // Get all the recipes from the API 
-    List<RecipeInfo> get allRecipes => _recipes;
-    List<RecipeInfo> get allFavorites => _favorites;
+    final Map<String, RecipeInfo> _recipeMap = {};
 
-    // Get number of recipes -> mainly used to build the list in the recipes tab
-    int numRecipes() => _recipes.length;
+    // Get all recipes
+    List<RecipeInfo> get allRecipes => _recipeMap.values.toList();
 
-    // Get a recipe by index -> mainly used to build the list
-    RecipeInfo? getRecipe(int idx) => _recipes[idx];
+    // Get user's favorite recipes
+    List<RecipeInfo> usersFavRecipes() => _recipeMap.values.where((r) => r.favorite).toList();
 
-    // Function to return the user's favorite recipe/s
-    List<RecipeInfo> usersFavRecipes() {
-        return _favorites;
-    }
+    // Toggle Favorite -> use the ID value of the recipe
+    void toggleFavorite(String id) {
+        if (_recipeMap.containsKey(id)) {
+            final recipe = _recipeMap[id]!;
 
-    // Toggle Favorite -> use the ID value of the recipe 
-    void toggleFavorite(String id) async {
-        
-        final recipe = _recipes.firstWhere((r) => r.id == id);
+            recipe.favorite = !recipe.favorite;
 
-        recipe.favorite = !recipe.favorite;
-
-        if (recipe.favorite) {
-            _favorites.add(recipe);
-        } else {
-            _favorites.removeWhere((r) => r.id == id);
+            notifyListeners();
         }
-
-        notifyListeners();
     }
 
-    // Api Call to fetch random recipes using API key (JSON) 
+    // Api Call to fetch random recipes using API key (JSON)
     Future<void> fetchRandomRecipes (int num) async {
-        _recipes = [];
-        while (_recipes.length < num) {
-            try {
-                var url = Uri.parse("https://www.themealdb.com/api/json/v1/1/random.php");
-                var result = await http.get(url);
-                if (result.statusCode == 200) {
-                    var data = json.decode(result.body);
-                    if (data["meals"] != null) {
-                        var random = RecipeInfo.fromJSON(data["meals"][0]);
-                        if (!_recipes.any((recipe) => recipe.id == random.id)) {
-                            if (_favorites.any((f) => f.id == random.id)) {
-                                random.favorite = true;
-                            }
-                            _recipes.add(random);
-                        }
-                    }
-                }
-            } catch (error) {
-                print("Error in loading random meal from db: \$error");
-            }
-        }
-
-        notifyListeners();
-    }
-
-    Future<void> fetchAllRecipeNames() async {
-        _recipes = [];
-        try {
-            var url = Uri.parse("https://www.themealdb.com/api/json/v1/1/search.php?s=");
+        int tries = 0;
+        while (_recipeMap.length < num && tries < num * 2) {
+            tries++;
+            var url = Uri.parse("https://www.themealdb.com/api/json/v1/1/random.php");
             var result = await http.get(url);
             if (result.statusCode == 200) {
                 var data = json.decode(result.body);
-                if (data["meals"] != null) {
-                    for (var item in data["meals"]) {
-                        var recipe = RecipeInfo.fromJSON(item);
-                        if (_favorites.any((f) => f.id == recipe.id)) {
-                            recipe.favorite = true;
-                        }
-                        _recipes.add(recipe);
+                final meal = data["meals"]?[0];
+                if (meal != null) {
+                    var recipe = RecipeInfo.fromJSON(meal);
+
+                    if (!_recipeMap.containsKey(recipe.id)) {
+                        _recipeMap[recipe.id] = recipe;
+
                     }
                 }
             }
-        } catch (error) {
-            print("Error loading all meals from db: \$error");
         }
         notifyListeners();
     }
 
-    List<String> get recipeNameOnly =>
-        _recipes.map((recipe) => recipe.name).toList();
+
+    // Use Search Bar + API call
+    List<RecipeInfo> _searchResults = [];
+    List<RecipeInfo> get searchResults => _searchResults;
+
+    Future<void> fetchBySearch(String query) async {
+        var url = Uri.parse("https://www.themealdb.com/api/json/v1/1/search.php?s=$query");
+        var response = await http.get(url);
+
+        if (response.statusCode == 200) {
+            var data = json.decode(response.body);
+
+            var meals = data["meals"];
+
+            _searchResults.clear();
+
+            if (meals != null) {
+                for (var json in meals) {
+                    var recipe = RecipeInfo.fromJSON(json);
+
+                    if (_recipeMap.containsKey(recipe.id)) {
+                        recipe.favorite = _recipeMap[recipe.id]!.favorite;
+                    }
+
+                    _recipeMap[recipe.id] = recipe;
+
+                    _searchResults.add(recipe);
+                }
+            }
+
+            notifyListeners();
+        }
+    }
+
+    // Filter By Category of Recipe + API
+    Future<void> fetchByCategory(String category) async {
+        _searchResults.clear();
+
+        var url = Uri.parse("https://www.themealdb.com/api/json/v1/1/filter.php?c=$category");
+        var response = await http.get(url);
+
+        if (response.statusCode == 200) {
+            var data = json.decode(response.body);
+
+            var meals = data["meals"];
+
+            if (meals != null) {
+                for (final meal in meals) {
+                    var mealId = meal["idMeal"];
+                    var detailUrl = Uri.parse("https://www.themealdb.com/api/json/v1/1/lookup.php?i=$mealId");
+                    var detailRes = await http.get(detailUrl);
+
+                    if (detailRes.statusCode == 200) {
+
+                        var detailData = json.decode(detailRes.body);
+
+                        var full = detailData["meals"]?[0];
+                        if (full != null) {
+
+                            var recipe = RecipeInfo.fromJSON(full);
+                            if (_recipeMap.containsKey(recipe.id)) {
+
+                                recipe.favorite = _recipeMap[recipe.id]!.favorite;
+                            }
+
+                            _recipeMap[recipe.id] = recipe;
+
+                            _searchResults.add(recipe);
+                        }
+                    }
+                }
+            }
+            notifyListeners();
+        }
+    }
 
 }
