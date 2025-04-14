@@ -6,26 +6,53 @@ import 'package:letscook/recipe_detail_view.dart';
 import 'package:letscook/recipe_list_view.dart';
 import 'package:letscook/recipes_model_api.dart';
 import 'package:letscook/settings_view.dart';
+import 'package:letscook/reminder_manager.dart';
+import 'package:letscook/brightness_provider.dart';
+
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+
+
 void main() {
-  runApp(ChangeNotifierProvider(
-      create: (BuildContext context) => 
-      RecipeModel(), child: const MyApp()));
+  runApp(
+    ReminderManager(
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => RecipeModel()),
+          ChangeNotifierProvider(create: (_) => BrightnessProvider()), 
+        ],
+        child: const MyApp(),
+      ),
+    ),
+  );
 }
+
+
+
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrangeAccent),
-        useMaterial3: true,
+@override
+Widget build(BuildContext context) {
+  final brightness = Provider.of<BrightnessProvider>(context).brightness;
+
+  return MaterialApp(
+    navigatorKey: navigatorKey,
+    title: 'Flutter Demo',
+    theme: ThemeData(
+      brightness: brightness, 
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Colors.deepOrangeAccent,
+        brightness: brightness,
       ),
-      home: const MyHomePage(),
-    );
-  }
+      useMaterial3: true,
+    ),
+    home: const MyHomePage(),
+  );
+}
+
+
 }
 
 class MyHomePage extends StatelessWidget {

@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'dart:async';
+import 'package:letscook/reminder_manager.dart';
+import 'package:letscook/brightness_provider.dart';
+import 'package:provider/provider.dart';
+
+
 
 
 class SettingsView extends StatefulWidget {
@@ -34,14 +40,14 @@ class _SettingsViewState extends State<SettingsView> {
             Container(
               padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
-                color: Colors.orange[100],
+                color: const Color.fromARGB(255, 219, 181, 125),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
                 children: [
                   ListTile(
                     leading: const Icon(Icons.person, color: Colors.brown),
-                    title: const Text("User Login", style: TextStyle(fontWeight: FontWeight.bold)),
+                    title: const Text("User Information", style: TextStyle(fontWeight: FontWeight.bold)),
                     onTap: () {
                       Navigator.push(
                         context,
@@ -78,10 +84,20 @@ class _SettingsViewState extends State<SettingsView> {
                     ),
                     value: notificationsEnabled,
                     onChanged: (bool value) {
-                      setState(() {
-                        notificationsEnabled = value;
-                      });
-                    },
+                        setState(() {
+                          notificationsEnabled = value;
+                        });
+
+                        final reminder = ReminderManager.of(context);
+
+                          if (value && reminder != null) {
+                            _askReminderFrequency();
+                          } else {
+                            reminder?.stopReminder();
+                          }
+                      },
+
+
                   ),
                   const Divider(thickness: 1, color: Colors.brown),
                   ListTile(
@@ -102,6 +118,87 @@ class _SettingsViewState extends State<SettingsView> {
       ),
     );
   }
+
+
+        Timer? _reminderTimer; // Holds a reference to the active reminder timer
+
+        // This function simulates the reminder via a popup dialog
+        void _showReminderDialog() {
+          showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text("Cooking Reminder"),
+              content: const Text("It's time to cook something delicious! 🍽️"),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text("OK"),
+                ),
+              ],
+            ),
+          );
+        }
+
+        // This function shows frequency options and starts a Timer accordingly
+       Future<void> _askReminderFrequency() async {
+        final result = await showDialog<String>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Set Reminder Frequency'),
+            content: const Text('How often would you like to get reminders?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, 'once'),
+                child: const Text('In 10 Seconds (Test)'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, 'minute'),
+                child: const Text('Every Minute'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, '15min'),
+                child: const Text('Every 15 Minutes'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, '30min'),
+                child: const Text('Every 30 Minutes'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, 'hour'),
+                child: const Text('Every 1 Hour'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, 'cancel'),
+                child: const Text('Cancel'),
+              ),
+            ],
+          ),
+        );
+
+        final reminder = ReminderManager.of(context);
+        if (reminder == null || result == 'cancel') return;
+
+        switch (result) {
+          case 'once':
+            reminder.showOnceReminder(); // fires once after 10 sec
+            break;
+          case 'minute':
+            reminder.startReminder(interval: const Duration(minutes: 1));
+            break;
+          case '15min':
+            reminder.startReminder(interval: const Duration(minutes: 15));
+            break;
+          case '30min':
+            reminder.startReminder(interval: const Duration(minutes: 30));
+            break;
+          case 'hour':
+            reminder.startReminder(interval: const Duration(hours: 1));
+            break;
+        }
+}
+
+
+
 }
 
 class UserLoginPage extends StatefulWidget {
@@ -119,7 +216,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("User Login"),
+        title: const Text("User Information"),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
       body: Padding(
@@ -137,18 +234,18 @@ class _UserLoginPageState extends State<UserLoginPage> {
               children: [
                 TextField(
                   controller: _usernameController,
-                  decoration: const InputDecoration(labelText: "Username", labelStyle: TextStyle(fontWeight: FontWeight.bold)),
+                  decoration: const InputDecoration(labelText: "Username", labelStyle: TextStyle(fontWeight: FontWeight.bold, color: Colors.brown)),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: _phoneController,
-                  decoration: const InputDecoration(labelText: "Phone Number", labelStyle: TextStyle(fontWeight: FontWeight.bold)),
+                  decoration: const InputDecoration(labelText: "Phone Number", labelStyle: TextStyle(fontWeight: FontWeight.bold, color: Colors.brown)),
                   keyboardType: TextInputType.phone,
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: _emailController,
-                  decoration: const InputDecoration(labelText: "Email Address", labelStyle: TextStyle(fontWeight: FontWeight.bold) ),
+                  decoration: const InputDecoration(labelText: "Email Address", labelStyle: TextStyle(fontWeight: FontWeight.bold, color: Colors.brown) ),
                   keyboardType: TextInputType.emailAddress,
                 ),
                 const SizedBox(height: 20),
@@ -209,7 +306,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                 children: [
                   ListTile(
                     leading: const Icon(Icons.access_time, color: Colors.brown),
-                    title: Text("Date: $currentDate",  style: TextStyle(fontWeight: FontWeight.bold)), 
+                    title: Text("Date: $currentDate",  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.brown,)), 
                     subtitle: Text(
                       selectedTime != null
                           ? "Selected Time: ${selectedTime!.format(context)}"
@@ -233,31 +330,34 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                   const Divider(thickness: 1, color: Colors.brown),
                   ListTile(
                     leading: const Icon(Icons.brightness_6, color: Colors.brown),
-                    title: const Text("Brightness",  style: TextStyle(fontWeight: FontWeight.bold)),
+                    title: Text(
+                          "Brightness",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.brown, 
+                          ),
+                    ),
                     subtitle: Slider(
-                      value: brightness,
+                      value: Provider.of<BrightnessProvider>(context).brightness == Brightness.light ? 1.0 : 0.0,
                       onChanged: (value) {
-                        setState(() {
-                          brightness = value;
-                        });
-                        Brightness screenBrightness = value > 0.5 ? Brightness.light : Brightness.dark;
-                        WidgetsBinding.instance!.window.platformBrightness == screenBrightness;
+                        Provider.of<BrightnessProvider>(context, listen: false).setBrightness(value);
                       },
                       min: 0.0,
                       max: 1.0,
                     ),
+
                   ),
                   const Divider(thickness: 1, color: Colors.brown),
                   ListTile(
                     leading: const Icon(Icons.feedback, color: Colors.brown),
                     title: TextField(
                       controller: feedbackController,
-                      decoration: const InputDecoration(labelText: "Leave your feedback",  labelStyle: TextStyle(fontWeight: FontWeight.bold)),
+                      decoration: const InputDecoration(labelText: "Leave your feedback",  labelStyle: TextStyle(fontWeight: FontWeight.bold, color: Colors.brown )),
                     ),
                     trailing: IconButton(
                       icon: const Icon(Icons.send, color: Colors.brown),
                       onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
+                          ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text("Feedback submitted: ${feedbackController.text}")),
                         );
                         feedbackController.clear();
@@ -302,16 +402,16 @@ class AboutPage extends StatelessWidget {
                 children: [
                   const Text(
                     "About This App",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: Color.fromARGB(255, 202, 96, 10)),
                   ),
                   const SizedBox(height: 10),
-                  const Text("🍽️ Discover a variety of delicious recipes.", style: TextStyle(fontSize: 16)),
+                  const Text("🍽️ Discover a variety of delicious recipes.", style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 168, 177, 52))),
                   const SizedBox(height: 8),
-                  const Text("🛒 View ingredient lists to make cooking easier.", style: TextStyle(fontSize: 16)),
+                  const Text("🛒 View ingredient lists to make cooking easier.", style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 219, 122, 42))),
                   const SizedBox(height: 8),
-                  const Text("📸 Share your own recipes with the community.", style: TextStyle(fontSize: 16)),
+                  const Text("📸 Share your own recipes with the community.", style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 233, 165, 18))),
                   const SizedBox(height: 8),
-                  const Text("⭐ Rate and review recipes from other users.", style: TextStyle(fontSize: 16)),
+                  const Text("⭐ Rate and review recipes from other users.", style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 231, 174, 16))),
                   const SizedBox(height: 8),
                 ],
               ),
@@ -322,3 +422,6 @@ class AboutPage extends StatelessWidget {
     );
   }
 }
+
+
+

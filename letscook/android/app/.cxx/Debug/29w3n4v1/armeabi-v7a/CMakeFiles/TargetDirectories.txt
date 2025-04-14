@@ -1,0 +1,2 @@
+C:/Users/mahle/nextbigthing/letscook/android/app/.cxx/Debug/29w3n4v1/armeabi-v7a/CMakeFiles/edit_cache.dir
+C:/Users/mahle/nextbigthing/letscook/android/app/.cxx/Debug/29w3n4v1/armeabi-v7a/CMakeFiles/rebuild_cache.dir
