@@ -21,15 +21,40 @@ class _ReminderManagerState extends State<ReminderManager> {
   Timer? _reminderTimer;
   bool enabled = false;
 
-  void startReminder({required Duration interval}) {
-    _reminderTimer?.cancel();
-    enabled = true;
-    _reminderTimer = Timer.periodic(interval, (_) => _showReminder());
+  void startReminder({Duration interval = const Duration(minutes: 1)}) {
+  enabled = true;
+
+  
+  Future<void> loopReminder() async {
+    while (enabled && mounted) {
+      await Future.delayed(interval);
+      if (!enabled || !mounted) return;
+
+      final context = navigatorKey.currentContext;
+      if (context != null) {
+        showDialog(
+          context: context,
+          builder: (_) => AlertDialog(
+            title: const Text("Cooking Reminder"),
+            content: const Text("It's time to cook something tasty! 🍳"),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text("OK"),
+              ),
+            ],
+          ),
+        );
+      }
+    }
   }
+
+  loopReminder();
+}
+
 
 
   void stopReminder() {
-    _reminderTimer?.cancel();
     enabled = false;
   }
 
@@ -56,8 +81,6 @@ class _ReminderManagerState extends State<ReminderManager> {
               ],
             ),
           );
-        } else {
-          debugPrint("⚠️ context is null");
         }
      }
 

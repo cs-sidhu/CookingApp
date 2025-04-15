@@ -120,9 +120,7 @@ class _SettingsViewState extends State<SettingsView> {
   }
 
 
-        Timer? _reminderTimer; // Holds a reference to the active reminder timer
-
-        // This function simulates the reminder via a popup dialog
+        Timer? _reminderTimer; 
         void _showReminderDialog() {
           showDialog(
             context: context,
@@ -139,7 +137,7 @@ class _SettingsViewState extends State<SettingsView> {
           );
         }
 
-        // This function shows frequency options and starts a Timer accordingly
+       
        Future<void> _askReminderFrequency() async {
         final result = await showDialog<String>(
           context: context,
@@ -178,24 +176,31 @@ class _SettingsViewState extends State<SettingsView> {
         final reminder = ReminderManager.of(context);
         if (reminder == null || result == 'cancel') return;
 
-        switch (result) {
-          case 'once':
-            reminder.showOnceReminder(); // fires once after 10 sec
-            break;
-          case 'minute':
-            reminder.startReminder(interval: const Duration(minutes: 1));
-            break;
-          case '15min':
-            reminder.startReminder(interval: const Duration(minutes: 15));
-            break;
-          case '30min':
-            reminder.startReminder(interval: const Duration(minutes: 30));
-            break;
-          case 'hour':
-            reminder.startReminder(interval: const Duration(hours: 1));
-            break;
+        if (result == 'once') {
+          reminder.showOnceReminder(); 
+        } else {
+          Duration interval;
+          switch (result) {
+            case 'minute':
+              interval = const Duration(minutes: 1);
+              break;
+            case '15min':
+              interval = const Duration(minutes: 15);
+              break;
+            case '30min':
+              interval = const Duration(minutes: 30);
+              break;
+            case 'hour':
+              interval = const Duration(hours: 1);
+              break;
+            default:
+              interval = const Duration(minutes: 1);
+          }
+
+          reminder.startReminder(interval: interval);
         }
-}
+      }
+
 
 
 
