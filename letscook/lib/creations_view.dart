@@ -67,6 +67,7 @@ class _CreationsViewState extends State<CreationsView>
   }
 }
 
+
 class MyCreationsTab extends StatelessWidget {
   final List<Map<String, dynamic>> myCreationsList;
   final Function(Map<String, dynamic>) whenAddingACreation;
@@ -99,25 +100,73 @@ class MyCreationsTab extends StatelessWidget {
               }
               return Card(
                 margin: const EdgeInsets.all(10),
-                child: Column(
-                  children: [
-                    Image(
-                        image: imageProvider, height: 200, width: double.infinity, fit: BoxFit.cover),
-                    Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Text(
-                        creation['name'],
-                        style: const TextStyle(
-                            fontSize: 18,fontWeight: FontWeight.bold),
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundImage: imageProvider,
+                    radius: 30,
+                  ),
+                  title: Text(
+                    creation['name'],
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  trailing: Icon(Icons.arrow_forward_ios),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CreationDetailsView(creation: creation),
                       ),
-                    ),
-                  ],
+                    );
+                  },
                 ),
               );
             },
           ),
         ),
       ],
+    );
+  }
+}
+
+
+
+class CreationDetailsView extends StatelessWidget {
+  final Map<String, dynamic> creation;
+
+  CreationDetailsView({required this.creation});
+
+  @override
+  Widget build(BuildContext context) {
+    ImageProvider imageProvider = creation['image'] is String
+        ? AssetImage(creation['image'])
+        : FileImage(creation['image']);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(creation['name'])),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Image(image: imageProvider, height: 250, fit: BoxFit.cover),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                creation['name'],
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                creation['description'],
+                style: const TextStyle(fontSize: 18),
+                textAlign: TextAlign.justify,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -129,9 +178,9 @@ class FriendsCreationsTab extends StatefulWidget {
 
 class _FriendsCreationsTabState extends State<FriendsCreationsTab> {
   List<Map<String, dynamic>> friendsCreations = [
-    {'user': 'Alice', 'icon': Icons.person, 'name': 'Alice’s Vegan Salad', 'image': 'images/salad.jpg', 'rating': 0},
-    {'user': 'Bob', 'icon': Icons.person, 'name': 'Bob’s Spaghetti', 'image': 'images/spaghetti.jpg', 'rating': 0},
-    {'user': 'Charlie', 'icon': Icons.person, 'name': 'Charlie’s Chocolate Cake', 'image': 'images/cake.jpg', 'rating': 0},
+    {'user': 'Alice', 'icon': Icons.person, 'name': 'Alice’s Vegan Salad', 'image': 'images/salad.jpg', 'rating': 3},
+    {'user': 'Bob', 'icon': Icons.person, 'name': 'Bob’s Spaghetti', 'image': 'images/spaghetti.jpg', 'rating': 4},
+    {'user': 'Charlie', 'icon': Icons.person, 'name': 'Charlie’s Chocolate Cake', 'image': 'images/cake.jpg', 'rating': 5},
   ];
 
   void updateRating(int index, int rating) {
@@ -154,7 +203,15 @@ class _FriendsCreationsTabState extends State<FriendsCreationsTab> {
               creation['name'],
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            subtitle: Text('By: ${creation['user']}'),
+            subtitle: Row(
+              children: List.generate(5, (starIndex) {
+                return Icon(
+                  Icons.star,
+                  color: starIndex < creation['rating'] ? Colors.orange : Colors.grey,
+                  size: 20,
+                );
+              }),
+            ),
             trailing: Icon(Icons.arrow_forward_ios),
             onTap: () {
               Navigator.push(

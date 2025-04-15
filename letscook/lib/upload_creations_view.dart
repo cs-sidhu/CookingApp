@@ -40,17 +40,19 @@ class _UploadCreationsViewState extends State<UploadCreationsView> {
   }
 
   void uploadNewCreation() {
-    if (_picture != null && _nameController.text.isNotEmpty) {
-      Navigator.pop(context, {
-        'image': _picture!,
-        'name': _nameController.text,
-      });
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please fill out all fields and take a picture!")),
-      );
-    }
+  if (_picture != null && _nameController.text.isNotEmpty && _descController.text.isNotEmpty) {
+    Navigator.pop(context, {
+      'image': _picture!,
+      'name': _nameController.text,
+      'description': _descController.text, // include description
+    });
+  } else {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Please fill out all fields and take a picture!")),
+    );
   }
+}
+
 
   @override
   void dispose() {
