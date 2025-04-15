@@ -192,21 +192,22 @@ class _FriendsCreationsTabState extends State<FriendsCreationsTab> {
         return Card(
           margin: const EdgeInsets.all(10),
           child: ListTile(
-            leading: Icon(creation['icon'], size: 40, color: Colors.deepOrangeAccent),
+            // leading: Icon(creation['icon'], size: 40, color: Colors.deepOrangeAccent),
+            leading: creation['icon'] != null ? Icon(creation['icon'], size: 40, color: Colors.deepOrangeAccent) : const Icon(Icons.person, size: 40, color: Colors.deepOrangeAccent),
             title: Text(
               creation['name'],
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            // subtitle: Row(
-            //   children: List.generate(5, (starIndex) {
-            //     return Icon(
-            //       Icons.star,
-            //       color: starIndex < creation['rating'] ? Colors.orange : Colors.grey,
-            //       size: 20,
-            //     );
-            //   }),
-            // ),
-            subtitle: Text('By: ${creation['user'] ?? 'You (shared)'}'),
+            subtitle: Row(
+              children: List.generate(5, (starIndex) {
+                return Icon(
+                  Icons.star,
+                  color: starIndex < (creation['rating'] ?? 0) ? Colors.orange : Colors.grey,
+                  size: 20,
+                );
+              }),
+            ),
+            // subtitle: Text('By: ${creation['user'] ?? 'You (shared)'}'),
             trailing: Icon(Icons.arrow_forward_ios),
             onTap: () {
               model.markAsTried(creation);
@@ -215,7 +216,15 @@ class _FriendsCreationsTabState extends State<FriendsCreationsTab> {
                 MaterialPageRoute(
                   builder: (context) => FriendsRecipeDetailsView(
                     creation: creation,
-                    onRatingUpdate: (rating) => updateRating(index, rating),
+                    onRatingUpdate: (rating) {
+                      if (index < someFriends.length) {
+                        updateRating(index, rating);
+                      } else {
+                        final modell = Provider.of<RecipeModel>(context, listen: false);
+                        final publicIndex = index - someFriends.length;
+                        modell.updatePublicRating(modell.publicCreations[publicIndex], rating);
+                      }
+                    },
                   ),
                 ),
               );
@@ -243,18 +252,20 @@ class _FriendsRecipeDetailsViewState extends State<FriendsRecipeDetailsView> {
   @override
   void initState() {
     super.initState();
-    _currentRating = widget.creation['rating'];
+    _currentRating = widget.creation['rating'] ?? 0;
   }
 
   @override
   Widget build(BuildContext context) {
+    final imageKind = widget.creation['image'];
+    final imageWid = imageKind is String ? Image.asset(imageKind, height: 250, fit: BoxFit.cover) : Image.file(imageKind, height: 250, fit: BoxFit.cover);
     return Scaffold(
       appBar: AppBar(title: Text(widget.creation['name'])),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Image.asset(widget.creation['image'], height: 250, fit: BoxFit.cover),
+            imageWid,
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
@@ -275,6 +286,7 @@ class _FriendsRecipeDetailsViewState extends State<FriendsRecipeDetailsView> {
                   onPressed: () {
                     setState(() {
                       _currentRating = starIndex + 1;
+                      widget.creation['rating'] = _currentRating;
                       widget.onRatingUpdate(_currentRating);
                     });
                   },

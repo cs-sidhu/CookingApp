@@ -195,4 +195,12 @@ class RecipeModel extends ChangeNotifier {
             notifyListeners();
         }
     }
+
+    void updatePublicRating(Map<String, dynamic> creation, int newRating) {
+        final index = _publicCreations.indexOf(creation);
+        if (index != -1) {
+            _publicCreations[index]['rating'] = newRating;
+            notifyListeners();
+        }
+    }
 }
