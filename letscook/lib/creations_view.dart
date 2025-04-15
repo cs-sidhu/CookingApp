@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'dart:io';
+import 'package:provider/provider.dart';
 import 'package:letscook/achievement_view.dart';
 import 'package:letscook/upload_creations_view.dart';
+import 'package:letscook/recipes_model_api.dart';
 
 class CreationsView extends StatefulWidget {
   const CreationsView({super.key});
@@ -26,17 +28,6 @@ class _CreationsViewState extends State<CreationsView>
     super.dispose();
   }
 
-  List<Map<String, dynamic>> myCreationsList = [
-    {'image': 'images/enchilada.jpg', 'name': 'Enchilada', 'description': 'A spicy and savory enchilada with delicious sauce.'},
-    {'image': 'images/pancakes.jpg', 'name': 'Fluffy Pancakes', 'description': 'Light and fluffy pancakes perfect for breakfast.'},
-  ];
-
-  void addANewCreation(Map<String, dynamic> newCreation) {
-    setState(() {
-      myCreationsList.add(newCreation);
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -52,12 +43,9 @@ class _CreationsViewState extends State<CreationsView>
         Expanded(
           child: TabBarView(
             controller: _tabController,
-            children: [
+            children: const [
               FriendsCreationsTab(),
-              MyCreationsTab(
-                myCreationsList: myCreationsList,
-                whenAddingACreation: addANewCreation,
-              ),
+              MyCreationsTab(),
               AchievementView(),
             ],
           ),
@@ -69,20 +57,22 @@ class _CreationsViewState extends State<CreationsView>
 
 
 class MyCreationsTab extends StatelessWidget {
-  final List<Map<String, dynamic>> myCreationsList;
-  final Function(Map<String, dynamic>) whenAddingACreation;
-
-  MyCreationsTab({required this.myCreationsList, required this.whenAddingACreation});
+  const MyCreationsTab({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final model = Provider.of<RecipeModel>(context);
+    final myCreationsList = model.myCreationsList;
     return Column(
       children: [
         ElevatedButton(
           onPressed: () async {
             final newCreation = await Navigator.push(context, MaterialPageRoute(builder: (context) => const UploadCreationsView(),),);
             if (newCreation != null) {
-              whenAddingACreation(newCreation);
+              model.addANewCreation(newCreation);
+              if (newCreation['privacy'] == 'public') {
+                model.addPublicCreation(newCreation);
+              }
             }
           },
           child: const Text("Add New Creation"),
@@ -172,12 +162,14 @@ class CreationDetailsView extends StatelessWidget {
 }
 
 class FriendsCreationsTab extends StatefulWidget {
+  const FriendsCreationsTab({super.key});
+
   @override
   _FriendsCreationsTabState createState() => _FriendsCreationsTabState();
 }
 
 class _FriendsCreationsTabState extends State<FriendsCreationsTab> {
-  List<Map<String, dynamic>> friendsCreations = [
+  List<Map<String, dynamic>> someFriends = [
     {'user': 'Alice', 'icon': Icons.person, 'name': 'Alice’s Vegan Salad', 'image': 'images/salad.jpg', 'rating': 3},
     {'user': 'Bob', 'icon': Icons.person, 'name': 'Bob’s Spaghetti', 'image': 'images/spaghetti.jpg', 'rating': 4},
     {'user': 'Charlie', 'icon': Icons.person, 'name': 'Charlie’s Chocolate Cake', 'image': 'images/cake.jpg', 'rating': 5},
@@ -185,16 +177,18 @@ class _FriendsCreationsTabState extends State<FriendsCreationsTab> {
 
   void updateRating(int index, int rating) {
     setState(() {
-      friendsCreations[index]['rating'] = rating;
+      someFriends[index]['rating'] = rating;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final model = Provider.of<RecipeModel>(context);
+    final friendsCreationsList = [...someFriends, ...model.publicCreations];
     return ListView.builder(
-      itemCount: friendsCreations.length,
+      itemCount: friendsCreationsList.length,
       itemBuilder: (context, index) {
-        final creation = friendsCreations[index];
+        final creation = friendsCreationsList[index];
         return Card(
           margin: const EdgeInsets.all(10),
           child: ListTile(
@@ -203,17 +197,19 @@ class _FriendsCreationsTabState extends State<FriendsCreationsTab> {
               creation['name'],
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            subtitle: Row(
-              children: List.generate(5, (starIndex) {
-                return Icon(
-                  Icons.star,
-                  color: starIndex < creation['rating'] ? Colors.orange : Colors.grey,
-                  size: 20,
-                );
-              }),
-            ),
+            // subtitle: Row(
+            //   children: List.generate(5, (starIndex) {
+            //     return Icon(
+            //       Icons.star,
+            //       color: starIndex < creation['rating'] ? Colors.orange : Colors.grey,
+            //       size: 20,
+            //     );
+            //   }),
+            // ),
+            subtitle: Text('By: ${creation['user'] ?? 'You (shared)'}'),
             trailing: Icon(Icons.arrow_forward_ios),
             onTap: () {
+              model.markAsTried(creation);
               Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -235,7 +231,7 @@ class FriendsRecipeDetailsView extends StatefulWidget {
   final Map<String, dynamic> creation;
   final Function(int) onRatingUpdate;
 
-  FriendsRecipeDetailsView({required this.creation, required this.onRatingUpdate});
+  FriendsRecipeDetailsView({super.key, required this.creation, required this.onRatingUpdate});
 
   @override
   _FriendsRecipeDetailsViewState createState() => _FriendsRecipeDetailsViewState();

@@ -166,4 +166,33 @@ class RecipeModel extends ChangeNotifier {
         }
     }
 
+    final List<Map<String, dynamic>> _myCreationsList = [
+        {'image': 'images/enchilada.jpg', 'name': 'Enchilada', 'description': 'A spicy and savory enchilada with delicious sauce.'},
+        {'image': 'images/pancakes.jpg', 'name': 'Fluffy Pancakes', 'description': 'Light and fluffy pancakes perfect for breakfast.'},
+    ];
+
+    List<Map<String, dynamic>> get myCreationsList => _myCreationsList;
+
+    void addANewCreation(Map<String, dynamic> newCreation) {
+        _myCreationsList.add(newCreation);
+        notifyListeners();
+    }
+
+    final List<Map<String, dynamic>> _publicCreations = [];
+    List<Map<String, dynamic>> get publicCreations => _publicCreations;
+
+    void addPublicCreation(Map<String, dynamic> newCreation) {
+        _publicCreations.add(newCreation);
+        notifyListeners();
+    }
+
+    bool badgeUnlocked = false;
+
+    void markAsTried(Map<String, dynamic> newCreation) {
+        if (!badgeUnlocked) {
+            badgeUnlocked = true;
+            debugPrint("Achievement Unlocked: A friend tried your recipe!");
+            notifyListeners();
+        }
+    }
 }

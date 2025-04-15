@@ -16,6 +16,7 @@ class _UploadCreationsViewState extends State<UploadCreationsView> {
   final picker = ImagePicker();
   final _nameController = TextEditingController();
   final _descController = TextEditingController();
+  String _privacy = 'private';
 
   @override
   void initState() {
@@ -44,7 +45,8 @@ class _UploadCreationsViewState extends State<UploadCreationsView> {
     Navigator.pop(context, {
       'image': _picture!,
       'name': _nameController.text,
-      'description': _descController.text, // include description
+      'description': _descController.text,
+      'privacy': _privacy,
     });
   } else {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -79,6 +81,28 @@ class _UploadCreationsViewState extends State<UploadCreationsView> {
                 child: _picture == null ? const Icon(Icons.camera_alt, size: 50, color: Colors.grey) : Image.file(_picture!, fit: BoxFit.cover, width: double.infinity),
               ),
             ),
+            const SizedBox(height: 4),
+            const Text('Privacy'),
+            Row(
+              children: [
+                Expanded(
+                  child: RadioListTile(
+                    title: const Text('Private'),
+                    value: 'private',
+                    groupValue: _privacy,
+                    onChanged: (value) => setState(() => _privacy = value!),
+                  ),
+                ),
+                Expanded(
+                  child: RadioListTile(
+                    title: const Text('Public'),
+                    value: 'public',
+                    groupValue: _privacy,
+                    onChanged: (value) => setState(() => _privacy = value!),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 16),
             const Text('Name of Recipe'),
             Card(
@@ -95,7 +119,7 @@ class _UploadCreationsViewState extends State<UploadCreationsView> {
                 child: TextField(controller: _descController, maxLines: 3),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             ElevatedButton(
               onPressed: uploadNewCreation,
               child: const Text("Upload This Post!"),
