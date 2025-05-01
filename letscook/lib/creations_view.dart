@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'dart:io';
 import 'package:provider/provider.dart';
 import 'package:letscook/achievement_view.dart';
 import 'package:letscook/upload_creations_view.dart';
@@ -123,7 +122,7 @@ class MyCreationsTab extends StatelessWidget {
 class CreationDetailsView extends StatelessWidget {
   final Map<String, dynamic> creation;
 
-  CreationDetailsView({required this.creation});
+  const CreationDetailsView({super.key, required this.creation});
 
   @override
   Widget build(BuildContext context) {
@@ -240,7 +239,7 @@ class FriendsRecipeDetailsView extends StatefulWidget {
   final Map<String, dynamic> creation;
   final Function(int) onRatingUpdate;
 
-  FriendsRecipeDetailsView({super.key, required this.creation, required this.onRatingUpdate});
+  const FriendsRecipeDetailsView({super.key, required this.creation, required this.onRatingUpdate});
 
   @override
   _FriendsRecipeDetailsViewState createState() => _FriendsRecipeDetailsViewState();

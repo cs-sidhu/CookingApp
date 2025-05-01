@@ -13,8 +13,8 @@ class RecipeDetailsView extends StatelessWidget {
     required this.img,
     required this.instructions_list,
     required this.grocery_list,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

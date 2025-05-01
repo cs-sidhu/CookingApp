@@ -138,7 +138,7 @@ class _RecipeListViewState extends State<RecipeListView> {
               final recipe = recipes[index];
               return ListTile(
                 // Image
-                leading: Image.network(recipe!.image, width: 100, height: 100, fit: BoxFit.cover),
+                leading: Image.network(recipe.image, width: 100, height: 100, fit: BoxFit.cover),
                 // Name of Recipe
                 title: Text(recipe.name),
                 // Icon used to favorite

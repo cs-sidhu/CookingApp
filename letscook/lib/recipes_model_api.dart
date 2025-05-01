@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:letscook/achievement_view.dart';
 import 'dart:convert';
+
+import 'package:letscook/main.dart';
 
 class RecipeInfo {
     final String id; // identify the correct recipe
@@ -22,18 +25,18 @@ class RecipeInfo {
     // Parse the JSON information and set them to attributes
     factory RecipeInfo.fromJSON(Map<String, dynamic> json) {
         // Set the instructions 
-        var recipe_strings = <String>[];
+        var recipeStrings = <String>[];
         var origin = json["strInstructions"];
         if (origin != null && origin is String) {
-            recipe_strings = origin.split("\n").where((elem) => elem.trim().isNotEmpty).toList();
+            recipeStrings = origin.split("\n").where((elem) => elem.trim().isNotEmpty).toList();
         }
 
-        var grocery_strings = <String>[];
+        var groceryStrings = <String>[];
         for (var i = 1; i <=20; i++) { // api has 20 elms
             var ingredient = json["strIngredient$i"];
             var measure = json["strMeasure$i"];
             if (ingredient != null && ingredient.toString().trim() != '') {
-                grocery_strings.add("${ingredient ?? ""} ${measure ?? ""}".trim());
+                groceryStrings.add("${ingredient ?? ""} ${measure ?? ""}".trim());
             }
         }
         // Return the Recipe Info data 
@@ -41,8 +44,8 @@ class RecipeInfo {
             id: json["idMeal"],
             name: json["strMeal"],
             image: json["strMealThumb"],
-            recipe: recipe_strings,
-            grocery: grocery_strings,
+            recipe: recipeStrings,
+            grocery: groceryStrings,
         );
     }
 }
@@ -56,12 +59,57 @@ class RecipeModel extends ChangeNotifier {
     // Get user's favorite recipes
     List<RecipeInfo> usersFavRecipes() => _recipeMap.values.where((r) => r.favorite).toList();
 
+    // achievement based on favorites 
+    
+    bool _fiveFavs = false;
+    bool _fiveFavsNew = false;
+
+    bool get fiveFavsUnlocked => _fiveFavs;
+    bool get fiveFavsNew => _fiveFavsNew;
+
+    void achievementViewed(){
+      _fiveFavsNew = false;
+      notifyListeners();
+    }
+
+
     // Toggle Favorite -> use the ID value of the recipe
     void toggleFavorite(String id) {
         if (_recipeMap.containsKey(id)) {
             final recipe = _recipeMap[id]!;
 
             recipe.favorite = !recipe.favorite;
+            final totalFavorites = usersFavRecipes().length;
+
+            if(totalFavorites >= 5 && !_fiveFavs){
+              _fiveFavs = true;
+              _fiveFavsNew = true;
+
+              final context = navigatorKey.currentContext;
+
+
+              if(context != null){
+                showDialog(context: context, 
+                builder: (_) => AlertDialog(
+                  title: const Text("New Achievement!"), 
+                  content: const Text("You've liked five recipes! Check your achievements tab!"),
+                  actions: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                       child: const Text("Ok"),
+                    ),  
+                    
+
+                  ],));
+              }
+
+              if(totalFavorites < 5 && _fiveFavs) {
+                _fiveFavs = false;
+                _fiveFavsNew = false;
+              }
+            }
 
             notifyListeners();
         }
@@ -92,7 +140,7 @@ class RecipeModel extends ChangeNotifier {
 
 
     // Use Search Bar + API call
-    List<RecipeInfo> _searchResults = [];
+    final List<RecipeInfo> _searchResults = [];
     List<RecipeInfo> get searchResults => _searchResults;
 
     Future<void> fetchBySearch(String query) async {

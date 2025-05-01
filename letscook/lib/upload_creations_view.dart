@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:io';
-import 'package:letscook/creations_view.dart';
 
 class UploadCreationsView extends StatefulWidget {
   const UploadCreationsView({super.key});
