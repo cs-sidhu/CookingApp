@@ -40,7 +40,7 @@ class _FavoritesListViewState extends State<FavoritesListView> {
             ),
             onPressed: () {
               recipeModel.toggleFavorite(recipe.id);
-              setState( () { });
+              //setState( () { });
             },
           ),
           onTap: () {

@@ -28,7 +28,12 @@ class _RecipeListViewState extends State<RecipeListView> {
   @override
   void initState() {
     super.initState();
-    _loadInitialRecipes();
+    // Load favorite recipes using shared preference
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final recipeModel = Provider.of<RecipeModel>(context, listen: false);
+      await recipeModel.loadFavoritesFromLocal();
+      await _loadInitialRecipes();
+    });
   }
 
   // Load the Initial Recipes (now that they have more options modified)
