@@ -31,7 +31,7 @@ class _RecipeListViewState extends State<RecipeListView> {
     // Load favorite recipes using shared preference
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final recipeModel = Provider.of<RecipeModel>(context, listen: false);
-      await recipeModel.loadFavoritesFromLocal();
+      await recipeModel.loadFavoritesSP();
       await _loadInitialRecipes();
     });
   }
