@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:letscook/reminder_manager.dart';
 import 'package:letscook/brightness_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 
 
@@ -216,6 +218,21 @@ class _UserLoginPageState extends State<UserLoginPage> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
 
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserInfo();
+  }
+
+
+  Future<void> _loadUserInfo() async {
+    final prefs = await SharedPreferences.getInstance();
+    _usernameController.text = prefs.getString('username') ?? '';
+    _phoneController.text    = prefs.getString('phone')    ?? '';
+    _emailController.text    = prefs.getString('email')    ?? '';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -258,7 +275,14 @@ class _UserLoginPageState extends State<UserLoginPage> {
                     backgroundColor: Color.fromARGB(255, 139, 42, 12),
                     foregroundColor: Colors.white,
                   ),
-                  onPressed: () {
+                  onPressed: () async{
+
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setString('username', _usernameController.text);
+                    await prefs.setString('phone',    _phoneController.text);
+                    await prefs.setString('email',    _emailController.text);
+
+
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text("User information saved!")),
                     );

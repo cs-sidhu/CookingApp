@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:letscook/achievement_view.dart';
 import 'package:letscook/upload_creations_view.dart';
 import 'package:letscook/recipes_model_api.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 class CreationsView extends StatefulWidget {
   const CreationsView({super.key});
@@ -174,10 +176,30 @@ class _FriendsCreationsTabState extends State<FriendsCreationsTab> {
     {'user': 'Charlie', 'icon': Icons.person, 'name': 'Charlie’s Chocolate Cake', 'image': 'images/cake.jpg', 'rating': 5},
   ];
 
-  void updateRating(int index, int rating) {
+  @override
+  void initState() {
+    super.initState();
+    _loadRatings();
+  }
+
+  Future<void> _loadRatings() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    setState(() {
+      for (var i = 0; i < someFriends.length; i++) {
+        someFriends[i]['rating'] =
+          prefs.getInt('friend_rating_$i') ?? someFriends[i]['rating'];
+      }
+    });
+  }
+
+  void updateRating(int index, int rating) async{
     setState(() {
       someFriends[index]['rating'] = rating;
     });
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('friend_rating_$index', rating);
   }
 
   @override
