@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:letscook/achievement_view.dart';
@@ -282,14 +283,18 @@ class RecipeModel extends ChangeNotifier {
     }
 
     final List<Map<String, dynamic>> _myCreationsList = [
-        {'image': 'images/enchilada.jpg', 'name': 'Enchilada', 'description': 'A spicy and savory enchilada with delicious sauce.'},
-        {'image': 'images/pancakes.jpg', 'name': 'Fluffy Pancakes', 'description': 'Light and fluffy pancakes perfect for breakfast.'},
+        {'image': 'images/enchilada.jpg', 'name': 'Enchilada', 'description': 'A spicy and savory enchilada with delicious sauce.', 'rating': 0},
+        {'image': 'images/pancakes.jpg', 'name': 'Fluffy Pancakes', 'description': 'Light and fluffy pancakes perfect for breakfast.', 'rating': 0},
     ];
-
-    List<Map<String, dynamic>> get myCreationsList => _myCreationsList;
+    final List<Map<String, dynamic>> _usersCreations = [];
+    List<Map<String, dynamic>> get myCreationsList => [..._myCreationsList, ..._usersCreations];
 
     void addANewCreation(Map<String, dynamic> newCreation) {
-        _myCreationsList.add(newCreation);
+        _usersCreations.add(newCreation);
+        if (newCreation['privacy'] == 'public') {
+            _publicCreations.add(newCreation);
+        }
+        saveCreationsSP();
         notifyListeners();
     }
 
@@ -298,6 +303,7 @@ class RecipeModel extends ChangeNotifier {
 
     void addPublicCreation(Map<String, dynamic> newCreation) {
         _publicCreations.add(newCreation);
+        saveCreationsSP();
         notifyListeners();
     }
 
@@ -312,10 +318,54 @@ class RecipeModel extends ChangeNotifier {
     }
 
     void updatePublicRating(Map<String, dynamic> creation, int newRating) {
-        final index = _publicCreations.indexOf(creation);
+        // final index = _publicCreations.indexOf(creation);
+        creation['rating'] = newRating;
+        final index = _usersCreations.indexOf(creation);
         if (index != -1) {
-            _publicCreations[index]['rating'] = newRating;
+            _usersCreations[index]['rating'] = newRating;
+            saveCreationsSP();
             notifyListeners();
         }
+    }
+
+    Future<void> saveCreationsSP() async {
+        final userPrefs = await SharedPreferences.getInstance();
+        final recipesMade = _usersCreations.map((creation) {
+            return {
+                'image': creation['image'] is File ? (creation['image'] as File).path : creation['image'],
+                'name': creation['name'],
+                'description': creation['description'],
+                if (creation.containsKey('privacy')) 'privacy': creation['privacy'],
+                'rating': creation['rating'] ?? 0,
+            };
+        }).toList();
+        await userPrefs.setString('my_creations', jsonEncode(recipesMade));
+    }
+
+    Future<void> loadCreationsSP() async {
+        final userPrefs = await SharedPreferences.getInstance();
+        final recipesMade = userPrefs.getString('my_creations');
+        if (recipesMade == null) return;
+
+        final List createdList = jsonDecode(recipesMade);
+        _usersCreations.clear();
+        _publicCreations.clear();
+
+        for (var creation in createdList) {
+            final creationInfo = {
+                'image': (creation['image'] as String).startsWith('images/') ? creation['image'] : File(creation['image']),
+                'name': creation['name'],
+                'description': creation['description'],
+                if (creation.containsKey('privacy')) 'privacy': creation['privacy'],
+                'rating': (creation['rating'] as num)?.toInt() ?? 0,
+            };
+
+            _usersCreations.add(creationInfo);
+            if (creation['privacy'] == 'public') {
+                _publicCreations.add(creationInfo);
+            }
+        }
+
+        notifyListeners();
     }
 }

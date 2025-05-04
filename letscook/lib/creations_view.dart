@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:letscook/achievement_view.dart';
@@ -21,6 +23,9 @@ class _CreationsViewState extends State<CreationsView>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this, initialIndex: 1);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<RecipeModel>(context, listen: false).loadCreationsSP();
+    });
   }
 
   @override
@@ -71,9 +76,9 @@ class MyCreationsTab extends StatelessWidget {
             final newCreation = await Navigator.push(context, MaterialPageRoute(builder: (context) => const UploadCreationsView(),),);
             if (newCreation != null) {
               model.addANewCreation(newCreation);
-              if (newCreation['privacy'] == 'public') {
-                model.addPublicCreation(newCreation);
-              }
+              // if (newCreation['privacy'] == 'public') {
+              //   model.addPublicCreation(newCreation);
+              // }
             }
           },
           child: const Text("Add New Creation"),
@@ -279,7 +284,7 @@ class _FriendsRecipeDetailsViewState extends State<FriendsRecipeDetailsView> {
   @override
   Widget build(BuildContext context) {
     final imageKind = widget.creation['image'];
-    final imageWid = imageKind is String ? Image.asset(imageKind, height: 250, fit: BoxFit.cover) : Image.file(imageKind, height: 250, fit: BoxFit.cover);
+    final imageWid = imageKind is String ? Image.asset(imageKind, height: 250, fit: BoxFit.cover) : Image.asset('images/strawberries_romanoff.jpg', height: 250, fit: BoxFit.cover);
     return Scaffold(
       appBar: AppBar(title: Text(widget.creation['name'])),
       body: SingleChildScrollView(
