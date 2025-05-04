@@ -77,7 +77,7 @@ class _UploadCreationsViewState extends State<UploadCreationsView> {
                 height: 350,
                 color: Colors.grey[200],
                 alignment: Alignment.center,
-                child: _picture == null ? const Icon(Icons.camera_alt, size: 50, color: Colors.grey) : Image.file(_picture!, fit: BoxFit.cover, width: double.infinity),
+                child: _picture == null ? const Icon(Icons.camera_alt, size: 50, color: Colors.grey) : Image.asset('images/strawberries_romanoff.jpg', fit: BoxFit.cover, width: double.infinity),
               ),
             ),
             const SizedBox(height: 4),

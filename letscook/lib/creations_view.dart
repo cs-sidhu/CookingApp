@@ -87,7 +87,7 @@ class MyCreationsTab extends StatelessWidget {
               if (creation['image'] is String) {
                 imageProvider = AssetImage(creation['image']);
               } else {
-                imageProvider = FileImage(creation['image']);
+                imageProvider = const AssetImage('images/strawberries_romanoff.jpg');
               }
               return Card(
                 margin: const EdgeInsets.all(10),
@@ -130,7 +130,7 @@ class CreationDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     ImageProvider imageProvider = creation['image'] is String
         ? AssetImage(creation['image'])
-        : FileImage(creation['image']);
+        : const AssetImage('images/strawberries_romanoff.jpg');
 
     return Scaffold(
       appBar: AppBar(title: Text(creation['name'])),
