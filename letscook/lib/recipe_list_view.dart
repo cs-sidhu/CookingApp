@@ -56,7 +56,7 @@ class _RecipeListViewState extends State<RecipeListView> {
 
     return Column(
       children: [
-        // SEARCH BARRR
+        // SEARCH BAR
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: TextField(
@@ -111,7 +111,7 @@ class _RecipeListViewState extends State<RecipeListView> {
                   // Blocks of chips that can be choiced!!
                   ChoiceChip(
 
-                    label: Text(val),
+                    label: Text(val, style: TextStyle(fontWeight: FontWeight.bold)),
                     selected: _selectedCategory == val,
                     onSelected: (_) async {
 
@@ -136,44 +136,59 @@ class _RecipeListViewState extends State<RecipeListView> {
         Expanded(
           child: _isLoading ? const Center(child: CircularProgressIndicator())
               : ListView.separated(
-            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
-            separatorBuilder: (context, index) => const Divider(thickness: 1),
+            padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
+            separatorBuilder: (context, index) => const SizedBox(height:3),
             itemCount: recipes.length,
             itemBuilder: (context, index) {
               final recipe = recipes[index];
-              return ListTile(
-                // Image
-                leading: Image.network(recipe.image, width: 100, height: 100, fit: BoxFit.cover),
-                // Name of Recipe
-                title: Text(recipe.name),
-                // Icon used to favorite
-                trailing: IconButton(
-                  icon: Icon(
-                    recipe.favorite ? Icons.favorite : Icons.favorite_border,
-                    color: recipe.favorite ? Colors.deepOrange: Colors.black45,
-                  ),
-                  onPressed: () {
-                    recipeModel.toggleFavorite(recipe.id);
-                    setState(() {});
-                  },
+              return Card ( 
+                shape : RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                onTap: () {
-
-                  // Implement the interaction with detail view here
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => RecipeDetailsView(
-                          name: recipe.name,
-                          img: recipe.image,
-                          instructions_list: recipe.recipe,
-                          grocery_list: recipe.grocery
-                      ),
+                elevation: 2,
+                margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  // Image
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(12), 
+                    child: Image.network(
+                    recipe.image, width: 100, height: 100, fit: BoxFit.cover),
+                  ),
+                  // Name of Recipe
+                  title: Text(
+                    recipe.name, 
+                    style: const TextStyle(fontWeight: FontWeight.bold,)),
+                  // Icon used to favorite
+                  trailing: IconButton(
+                    icon: Icon(
+                      recipe.favorite ? Icons.favorite : Icons.favorite_border,
+                      color: recipe.favorite ? Colors.deepOrange: Colors.black45,
                     ),
-                  );
+                    onPressed: () {
+                      recipeModel.toggleFavorite(recipe.id);
+                      setState(() {});
+                    },
+                  ),
+                  onTap: () {
 
-                },
-              );
+                    // Implement the interaction with detail view here
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => RecipeDetailsView(
+                            name: recipe.name,
+                            img: recipe.image,
+                            instructions_list: recipe.recipe,
+                            grocery_list: recipe.grocery
+                        ),
+                      ),
+                    );
+
+                  },
+                )
+            );
+              
             },
           ),
         ),
