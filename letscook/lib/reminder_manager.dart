@@ -24,39 +24,40 @@ class _ReminderManagerState extends State<ReminderManager> {
   void startReminder({Duration interval = const Duration(minutes: 1)}) {
   enabled = true;
 
-  
-  Future<void> loopReminder() async {
-    while (enabled && mounted) {
-      await Future.delayed(interval);
-      if (!enabled || !mounted) return;
-
-      final context = navigatorKey.currentContext;
-      if (context != null) {
-        showDialog(
-          context: context,
-          builder: (_) => AlertDialog(
-            title: const Text("Cooking Reminder"),
-            content: const Text("It's time to cook something tasty! 🍳"),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text("OK"),
-              ),
-            ],
-          ),
-        );
-      }
+  _reminderTimer?.cancel(); 
+  _reminderTimer = Timer.periodic(interval, (timer) {
+    if (!enabled || !mounted) {
+      timer.cancel();
+      return;
     }
-  }
 
-  loopReminder();
+    final context = navigatorKey.currentContext;
+    if (context != null) {
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text("Cooking Reminder"),
+          content: const Text("It's time to cook something tasty! 🍳"),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text("OK"),
+            ),
+          ],
+        ),
+      );
+    }
+  });
 }
 
 
 
-  void stopReminder() {
-    enabled = false;
-  }
+ void stopReminder() {
+  enabled = false;
+  _reminderTimer?.cancel();
+  _reminderTimer = null;
+}
+ 
 
    void showOnceReminder({Duration delay = const Duration(seconds: 10)}) async {
   
