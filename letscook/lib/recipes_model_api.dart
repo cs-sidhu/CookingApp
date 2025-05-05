@@ -5,6 +5,8 @@ import 'package:letscook/achievement_view.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:letscook/main.dart';
+import 'package:provider/provider.dart';
+
 
 class RecipeInfo {
     final String id; // identify the correct recipe
@@ -72,8 +74,9 @@ class RecipeModel extends ChangeNotifier {
     bool get fiveFavsUnlocked => _fiveFavs;
     bool get fiveFavsNew => _fiveFavsNew;
 
-    void achievementViewed(){
+    void achievementViewed() async {
       _fiveFavsNew = false;
+      await saveAchievementsSP();
       notifyListeners();
     }
 
@@ -91,6 +94,7 @@ class RecipeModel extends ChangeNotifier {
 
         notifyListeners();
     }
+
 
     // Fetch Favorite Recipes -> set in favorite Recipes list 
     Future<void> fetchFavorites (String id) async {
@@ -114,6 +118,19 @@ class RecipeModel extends ChangeNotifier {
         final userPrefs = await SharedPreferences.getInstance();
         final favoriteIDs = _favoriteRecipes.values.map((recipe) => recipe.id).toList();
         await userPrefs.setStringList('favorite_ids', favoriteIDs);
+    }
+
+    //save data on favorites (5 yet or not)
+    Future<void> saveAchievementsSP() async {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('fiveFavs', _fiveFavs);
+        await prefs.setBool('fiveFavsNew', _fiveFavsNew);
+    }
+
+    Future<void> loadAchievementsSP() async {
+        final prefs = await SharedPreferences.getInstance();
+        _fiveFavs = prefs.getBool('fiveFavs') ?? false;
+        _fiveFavsNew = prefs.getBool('fiveFavsNew') ?? false;
     }
 
     // Toggle Favorite -> use the ID value of the recipe
@@ -142,9 +159,11 @@ class RecipeModel extends ChangeNotifier {
 
             final totalFavorites = _favoriteRecipes.length;
             // ACHIEVEMENTS RELATED 
-            if(totalFavorites >= 5 && !_fiveFavs){
+            if(!_fiveFavs && totalFavorites >= 5){
                 _fiveFavs = true;
                 _fiveFavsNew = true;
+                await saveAchievementsSP();
+
 
                 final context = navigatorKey.currentContext;
 
@@ -155,7 +174,7 @@ class RecipeModel extends ChangeNotifier {
                     content: const Text("You've liked five recipes! Check your achievements tab!"),
                     actions: [
                         TextButton(
-                        onPressed: () {
+                        onPressed: () async {
                             Navigator.of(context).pop();
                         },
                         child: const Text("Ok"),
@@ -163,11 +182,6 @@ class RecipeModel extends ChangeNotifier {
                     ],));
                 }
         
-            }
-
-            if (totalFavorites < 5 && _fiveFavs) {
-                _fiveFavs = false;
-                _fiveFavsNew = false;
             }
             
             // Save the favorite Recipes ids locally 

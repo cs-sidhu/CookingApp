@@ -32,7 +32,8 @@ class _RecipeListViewState extends State<RecipeListView> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final recipeModel = Provider.of<RecipeModel>(context, listen: false);
       await recipeModel.loadFavoritesSP();
-      await _loadInitialRecipes();
+      await recipeModel.loadAchievementsSP();
+       await _loadInitialRecipes();
     });
   }
 

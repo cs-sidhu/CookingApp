@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-// Arsema 
 
-class RecipeDetailsView extends StatelessWidget {
+// Arsema
+
+class RecipeDetailsView extends StatefulWidget {
   final String name;
   final String img;
   final List<String> instructions_list;
@@ -17,12 +19,23 @@ class RecipeDetailsView extends StatelessWidget {
   });
 
   @override
+  State<RecipeDetailsView> createState() => _RecipeDetailsViewState();
+}
+
+class _RecipeDetailsViewState extends State<RecipeDetailsView> {
+  late List<bool> _checkedIngredients;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkedIngredients = List<bool>.filled(widget.grocery_list.length, false);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          name,
-        ),
+        title: Text(widget.name),
         centerTitle: true,
       ),
       body: Padding(
@@ -30,51 +43,47 @@ class RecipeDetailsView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            
             Center(
               child: Image.network(
-                img,
+                widget.img,
                 width: 300,
                 height: 200,
                 fit: BoxFit.cover,
               ),
             ),
             const SizedBox(height: 20),
-
-            
             const Text(
               "Grocery List",
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
 
-    
             Expanded(
               child: ListView.builder(
-                itemCount: grocery_list.length,
+                itemCount: widget.grocery_list.length,
                 itemBuilder: (context, index) {
                   return CheckboxListTile(
-                    title: Text(grocery_list[index]),
-                    value: false,
-                    onChanged: (bool? value) {},
+                    title: Text(widget.grocery_list[index]),
+                    value: _checkedIngredients[index],
+                    onChanged: (bool? value) {
+                      setState(() {
+                        _checkedIngredients[index] = value ?? false;
+                      });
+                    },
                     controlAffinity: ListTileControlAffinity.leading,
                   );
                 },
               ),
             ),
             const SizedBox(height: 20),
-
-            
             const Text(
               "Instructions",
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-
-            
             Expanded(
               child: ListView.builder(
-                itemCount: instructions_list.length,
+                itemCount: widget.instructions_list.length,
                 itemBuilder: (context, index) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 5.0),
@@ -84,7 +93,7 @@ class RecipeDetailsView extends StatelessWidget {
                         const Text("• ", style: TextStyle(fontSize: 16)),
                         Expanded(
                           child: Text(
-                            instructions_list[index],
+                            widget.instructions_list[index],
                             style: const TextStyle(fontSize: 16),
                           ),
                         ),

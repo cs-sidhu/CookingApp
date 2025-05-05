@@ -23,7 +23,9 @@ class _AchievementViewState extends State<AchievementView> {
     //"clear" once its viewed 
     final model = Provider.of<RecipeModel>(context, listen: false);
     if (model.fiveFavsNew) {
-      Future.microtask(() => model.achievementViewed());
+      WidgetsBinding.instance.addPostFrameCallback((_){
+         model.achievementViewed();
+      });
     }
   }
 
