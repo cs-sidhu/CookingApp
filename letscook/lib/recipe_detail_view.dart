@@ -38,7 +38,7 @@ class _RecipeDetailsViewState extends State<RecipeDetailsView> {
         title: Text(widget.name),
         centerTitle: true,
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 40),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,50 +58,52 @@ class _RecipeDetailsViewState extends State<RecipeDetailsView> {
             ),
             const SizedBox(height: 10),
 
-            Expanded(
-              child: ListView.builder(
-                itemCount: widget.grocery_list.length,
-                itemBuilder: (context, index) {
-                  return CheckboxListTile(
-                    title: Text(widget.grocery_list[index]),
-                    value: _checkedIngredients[index],
-                    onChanged: (bool? value) {
-                      setState(() {
-                        _checkedIngredients[index] = value ?? false;
-                      });
-                    },
-                    controlAffinity: ListTileControlAffinity.leading,
-                  );
-                },
-              ),
+            ListView.builder(
+              itemCount: widget.grocery_list.length,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemBuilder: (context, index) {
+                return CheckboxListTile(
+                  title: Text(widget.grocery_list[index]),
+                  value: _checkedIngredients[index],
+                  onChanged: (bool? value) {
+                    setState(() {
+                      _checkedIngredients[index] = value ?? false;
+                    });
+                  },
+                  controlAffinity: ListTileControlAffinity.leading,
+                );
+              },
             ),
+
             const SizedBox(height: 20),
             const Text(
               "Instructions",
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            Expanded(
-              child: ListView.builder(
-                itemCount: widget.instructions_list.length,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text("• ", style: TextStyle(fontSize: 16)),
-                        Expanded(
-                          child: Text(
-                            widget.instructions_list[index],
-                            style: const TextStyle(fontSize: 16),
-                          ),
+
+            ListView.builder(
+              itemCount: widget.instructions_list.length,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemBuilder: (context, index) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5.0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text("• ", style: TextStyle(fontSize: 16)),
+                      Expanded(
+                        child: Text(
+                          widget.instructions_list[index],
+                          style: const TextStyle(fontSize: 16),
                         ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           ],
         ),
