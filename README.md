@@ -8,7 +8,6 @@ A Flutter mobile app that helps you discover recipes, search & filter by ingredi
 ## 🎬 Demo Video of the App
 **YouTube Video Link:** https://youtu.be/8AdTZF87OqE
 
----
 
 ## ✨ Features
 - Recipe list with detail pages
@@ -19,14 +18,12 @@ A Flutter mobile app that helps you discover recipes, search & filter by ingredi
 - Basic user preferences (e.g., ratings/user info)
 - Android/iOS permission handling for photo library/camera
 
----
 
 ## 🧰 Languages/ Frameworks
 - Flutter (Dart) — Android & iOS
 - State management & UI with Flutter widgets
 - Platform permissions + image selection (configured in Android/iOS project files)
 
----
 
 ## 👤 My Contributions (by @cs-sidhu)
 
@@ -38,7 +35,6 @@ A Flutter mobile app that helps you discover recipes, search & filter by ingredi
 - Platform enablement for photos: Configured Android and iOS permissions and project settings (`AndroidManifest.xml`, `Info.plist`, Podfiles, `pubspec.yaml`) so camera/gallery access works end-to-end.
 - Docs & deliverables: Contributed heavily to Milestone 1/2/3 and the Final Report; organized demo assets and write-ups.
 
----
 
 ## 🧪 Nice-to-haves (future work)
 
